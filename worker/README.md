@@ -64,6 +64,34 @@ curl https://ypm-comments.<子域>.workers.dev/api/health
 - 删除只能删「自己」的（按 `cf-connecting-ip` 判断），这是匿名场景能做到的最好程度。
 - 不要用这个接口传任何敏感数据；评论内容会公开存储。
 
+## 故障排查
+
+### `DurableObject is not defined`
+
+DO 基类**必须由 `cloudflare:workers` 模块显式导入**，运行时没有全局 `DurableObject`：
+
+```js
+import { DurableObject } from "cloudflare:workers"; // 必须放在第 1 行
+```
+
+三种常见触发原因：
+
+1. **部署的是旧代码**（最常见）——旧版缺那行 import。`git pull` 取最新
+   `worker/index.js`（第 1 行就是 import），重新 `wrangler deploy`。
+2. **wrangler 太旧**——`cloudflare:workers` 模块需要 **wrangler ≥ 3.55**。
+   `wrangler --version` 查看，`npm i -g wrangler@latest` 升级后重试。
+3. **`wrangler.jsonc` 的 DO 声明不全**——必须同时有
+   `durable_objects.bindings`（`class_name`）与 `migrations`（`new_sqlite_classes`），本仓库已配好。
+
+本地先做一次**构建预演**（不用登录、不上线）：
+
+```bash
+cd worker
+wrangler deploy --dry-run --outdir dist
+```
+
+这一步不报 `DurableObject is not defined`，线上部署就不会有该问题。
+
 ## 后续
 
 - 网页端：每张插件卡片加「点赞 + 评论」区（调 `/api/comments`、`/api/like`）。
