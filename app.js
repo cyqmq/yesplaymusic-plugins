@@ -170,6 +170,197 @@ async function copyText(text) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 社交：插件评分（1-5 星，匿名）+ 评论（匿名）
+// 后端是 Cloudflare Worker（见仓库 worker/），完全匿名、无需登录。
+// 评分/评论按插件（repo）维度存储，网页与 YesPlayMusic 插件共用同一 API。
+// ---------------------------------------------------------------------------
+const COMMENTS_API = "https://yesplaymusic.myeeee.de5.net";
+let SOCIAL = { plugins: {}, ratings: {} }; // 评论 + 评分缓存
+
+async function loadSocial() {
+  try {
+    const r = await fetch(COMMENTS_API + "/api/data?_t=" + Date.now(), { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    SOCIAL = { plugins: d.plugins || {}, ratings: d.ratings || {} };
+  } catch {
+    SOCIAL = { plugins: {}, ratings: {} };
+  }
+}
+
+async function apiPost(path, payload) {
+  try {
+    const r = await fetch(COMMENTS_API + path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const body = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, body };
+  } catch {
+    return { ok: false, status: 0, body: { error: "网络错误" } };
+  }
+}
+
+function fmtCommentTime(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  const diff = Date.now() - ts;
+  if (diff < 60000) return "刚刚";
+  if (diff < 3600000) return Math.floor(diff / 60000) + " 分钟前";
+  if (diff < 86400000) return Math.floor(diff / 3600000) + " 小时前";
+  if (diff < 30 * 86400000) return Math.floor(diff / 86400000) + " 天前";
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+function renderRating(el, pid) {
+  const r = SOCIAL.ratings[pid] || { avg: 0, count: 0 };
+  let rated = 0;
+  try { rated = JSON.parse(localStorage.getItem("ypm_rated") || "{}")[pid] || 0; } catch {}
+  const stars = el.querySelector(".rating-stars");
+  for (const btn of stars.children) {
+    const s = Number(btn.dataset.score);
+    btn.classList.toggle("on", s <= Math.round(r.avg));
+    btn.classList.toggle("mine", s === rated);
+  }
+  const info = el.querySelector(".rating-info");
+  info.textContent = r.count
+    ? `★ ${r.avg} · ${r.count} 人${rated ? `（你评了 ${rated} 星）` : ""}`
+    : rated
+      ? `你评了 ${rated} 星`
+      : "还没有人评分";
+}
+
+function renderComments(listEl, pid, countEl) {
+  const list = SOCIAL.plugins[pid] || [];
+  countEl.textContent = "💬 " + list.length;
+  listEl.innerHTML = "";
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.className = "c-none";
+    li.textContent = "还没有评论，来抢沙发～";
+    listEl.appendChild(li);
+    return;
+  }
+  for (const c of list.slice(0, 10)) {
+    const li = document.createElement("li");
+    const head = document.createElement("div");
+    head.className = "c-head";
+    const name = document.createElement("b");
+    name.textContent = c.author || "匿名用户";
+    const time = document.createElement("span");
+    time.textContent = fmtCommentTime(c.createdAt);
+    head.appendChild(name);
+    head.appendChild(time);
+    const p = document.createElement("p");
+    p.textContent = c.text;
+    li.appendChild(head);
+    li.appendChild(p);
+    listEl.appendChild(li);
+  }
+}
+
+function attachSocial(item) {
+  const pid = item.repo;
+  const box = document.createElement("div");
+  box.className = "card-social";
+
+  // —— 评分 ——
+  const rating = document.createElement("div");
+  rating.className = "rating";
+  const stars = document.createElement("span");
+  stars.className = "rating-stars";
+  stars.title = "给这个插件打分（1-5 星，匿名，每人一次可改）";
+  for (let i = 1; i <= 5; i++) {
+    const s = document.createElement("button");
+    s.className = "star";
+    s.type = "button";
+    s.textContent = "★";
+    s.dataset.score = i;
+    s.onclick = async () => {
+      const res = await apiPost("/api/rate", { pluginId: pid, score: i });
+      if (!res.ok) { alert(res.body.error || "评分失败"); return; }
+      SOCIAL.ratings[pid] = { avg: res.body.avg, count: res.body.count };
+      try {
+        const stored = JSON.parse(localStorage.getItem("ypm_rated") || "{}");
+        stored[pid] = i;
+        localStorage.setItem("ypm_rated", JSON.stringify(stored));
+      } catch {}
+      renderRating(rating, pid);
+    };
+    stars.appendChild(s);
+  }
+  const info = document.createElement("span");
+  info.className = "rating-info";
+  rating.appendChild(stars);
+  rating.appendChild(info);
+  box.appendChild(rating);
+  renderRating(rating, pid);
+
+  // —— 评论 ——
+  const commentBtn = document.createElement("button");
+  commentBtn.className = "btn social-comment";
+  commentBtn.type = "button";
+  commentBtn.textContent = "💬 0";
+  box.appendChild(commentBtn);
+
+  const commentBox = document.createElement("div");
+  commentBox.className = "comment-box";
+  commentBox.hidden = true;
+
+  const listEl = document.createElement("ul");
+  listEl.className = "comment-list";
+  commentBox.appendChild(listEl);
+
+  const author = document.createElement("input");
+  author.className = "c-author";
+  author.type = "text";
+  author.maxLength = 24;
+  author.placeholder = "昵称（可空）";
+  try { author.value = localStorage.getItem("ypm_author") || ""; } catch {}
+
+  const textarea = document.createElement("textarea");
+  textarea.className = "c-text";
+  textarea.maxLength = 500;
+  textarea.placeholder = "说点什么…（最多 500 字）";
+
+  const submit = document.createElement("button");
+  submit.className = "btn primary c-submit";
+  submit.type = "button";
+  submit.textContent = "发布评论";
+
+  const row = document.createElement("div");
+  row.className = "comment-input";
+  row.appendChild(author);
+  row.appendChild(textarea);
+  row.appendChild(submit);
+  commentBox.appendChild(row);
+
+  submit.onclick = async () => {
+    const text = textarea.value.trim();
+    if (!text) { alert("请输入评论内容"); return; }
+    const authorName = author.value.trim();
+    try { if (authorName) localStorage.setItem("ypm_author", authorName); } catch {}
+    const res = await apiPost("/api/comments", { pluginId: pid, text, author: authorName });
+    if (!res.ok) { alert(res.body.error || "发布失败"); return; }
+    textarea.value = "";
+    SOCIAL.plugins[pid] = [res.body.comment, ...(SOCIAL.plugins[pid] || [])];
+    renderComments(listEl, pid, commentBtn);
+  };
+
+  commentBtn.onclick = () => {
+    commentBox.hidden = !commentBox.hidden;
+    if (!commentBox.hidden) renderComments(listEl, pid, commentBtn);
+  };
+
+  box.appendChild(commentBox);
+  renderComments(listEl, pid, commentBtn);
+  return box;
+}
+
 function makeCard(item) {
   const card = document.createElement("article");
   card.className = "card";
@@ -241,6 +432,7 @@ function makeCard(item) {
   actions.appendChild(copyBtn);
   actions.appendChild(ghBtn);
   card.appendChild(actions);
+  card.appendChild(attachSocial(item));
 
   return card;
 }
@@ -484,6 +676,7 @@ async function main() {
   });
   document.getElementById("search").addEventListener("input", applyFilter);
 
+  await loadSocial(); // 拉取全量评论 + 评分（失败则社交区显示"还没有人评分/评论"）
   applyFilter();
 }
 
