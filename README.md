@@ -69,12 +69,11 @@ node build.js
 页面底部有评论区，基于 [Utterances](https://utteranc.es/)（评论存到本仓库的 GitHub Issues，
 首次评论用 GitHub 账号授权即可）。零后端、零配置，评论跟随当前页面路径。
 
-## 匿名评论 / 点赞（规划中）
+## 匿名评论 / 评分
 
-针对**每个插件**的匿名评论与点赞，后端在 [`worker/`](worker/)：
-Cloudflare Worker + Durable Object，完全匿名、无需登录，按 IP 限流与去重。
-目前是**待部署**状态——需要你注册 Cloudflare（免费）后 `wrangler deploy`，把返回的
-URL 发回来，我再接到网页（`app.js`）和插件（`cyqmq.pluginstore`）上。详见 [`worker/README.md`](worker/README.md)。
+针对**每个插件**的匿名评论与 **1–5 星评分**，后端在 [`worker/`](worker/)：
+Cloudflare Worker + Durable Object，完全匿名、无需登录，按 IP 限流与去重（每 IP 每插件一条评分，可改分）。
+网页端在每张插件卡片上直接评星、发评论；插件端 `cyqmq.pluginstore` 右键菜单同步接入。详见 [`worker/README.md`](worker/README.md)。
 
 ## 本地预览
 
