@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ypm-comments",
+  "name": "yesplaymusic-plugins",
   "main": "index.js",
   "compatibility_date": "2026-01-01",
   // DO 声明：class_name 指向 index.js 里导出的类，name 是代码里访问它的句柄
