@@ -75,11 +75,20 @@ function ipOf(request) {
 // DO 的 storage.kv 单个 value 上限 1MB，所以不能把整个数据集塞进一个 value。
 // ---------------------------------------------------------------------------
 export class CommentStore extends DurableObject {
-  async init() {
+  // 注意：Durable Object 没有 init() 生命周期钩子！
+  // 初始化必须在 constructor(state, env) 里做（super() 之后 storage 即可用）。
+  // 之前用 async init() 加载数据，但该方法从未被调用，this.ids 一直是 undefined，
+  // fetch 里 this.ids.length 抛 TypeError → 请求 500 (Error 1101)。
+  constructor(state, env) {
+    super(state, env);
     this.cache = new Map();
-    this.ids = [];
+    this.ids = null; // null 表示尚未从持久存储加载
+  }
+
+  async _load() {
+    if (this.ids !== null) return; // 同一 actor 内已加载
     const idxRaw = await this.storage.kv.get("index");
-    if (idxRaw) this.ids = JSON.parse(idxRaw);
+    this.ids = idxRaw ? JSON.parse(idxRaw) : [];
   }
 
   async _put(c) {
@@ -128,6 +137,7 @@ export class CommentStore extends DurableObject {
   }
 
   async fetch(request) {
+    await this._load(); // fetch 可能先于任何初始化被调用，必须先加载索引
     const url = new URL(request.url);
     const ip = ipOf(request);
     if (request.method === "GET" && url.pathname === "/api/health") {
