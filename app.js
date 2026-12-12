@@ -1,13 +1,11 @@
 // YesPlayMusic 音源插件汇总页 —— 运行时逻辑
 //
-// 数据来源（两份合并）：
-//   1. plugins.json 的 curated —— 手动策展清单，用于补录「未打 yesplaymusic-plugin 话题标签」的插件；
-//   2. GitHub Search API 的 topic:yesplaymusic-plugin —— 实时自动发现。
-// 策展条目覆盖同仓库的名字与简介，星标 / 许可 / 更新时间优先取实时数据。
+// 主来源：build.js 生成的 plugins.json（合并策展 + GitHub 话题，已解析好每个仓库的 logo）。
+// 兜底来源：GitHub Search API（topic:yesplaymusic-plugin）+ curated.json，此时 logo 由 <img> 回退解析。
 
 const GITHUB = "https://api.github.com";
 const TOPIC = "yesplaymusic-plugin";
-const PLAYER_REPO = "qier222/YesPlayMusic"; // 播放器本体，不是插件，需排除
+const PLAYER_REPO = "qier222/YesPlayMusic";
 
 async function fetchJson(url) {
   const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
@@ -15,26 +13,24 @@ async function fetchJson(url) {
   return res.json();
 }
 
-async function fetchCurated() {
-  try {
-    const data = await fetchJson("plugins.json");
-    return data.curated || [];
-  } catch {
-    return [];
-  }
+// 生成数据（已含 logo）→ 卡片字段
+function fromGenerated(p) {
+  return {
+    repo: p.repo,
+    name: p.name || p.repo.split("/")[1],
+    desc: p.desc || "",
+    stars: p.stars ?? 0,
+    author: p.author || p.repo.split("/")[0],
+    logo: p.logo || "",
+    license: p.license || "",
+    updated: p.updated || "",
+    url: p.url || `https://github.com/${p.repo}`,
+    install: p.install || `github.com/${p.repo}`,
+    official: !!p.official
+  };
 }
 
-async function fetchTopic() {
-  try {
-    const url = `${GITHUB}/search/repositories?q=topic:${TOPIC}&sort=stars&order=desc&per_page=100`;
-    const data = await fetchJson(url);
-    return data.items || [];
-  } catch {
-    return [];
-  }
-}
-
-// 实时仓库数据 → 卡片字段
+// 兜底：实时仓库 → 卡片字段
 function fromRepo(repo) {
   const full = repo.full_name;
   const k = KNOWN[full] || {};
@@ -44,31 +40,34 @@ function fromRepo(repo) {
     desc: k.desc || repo.description || "",
     stars: repo.stargazers_count ?? 0,
     author: (repo.owner && repo.owner.login) || full.split("/")[0],
+    logo: "",
     avatar: (repo.owner && repo.owner.avatar_url) || "",
     license: (repo.license && repo.license.spdx_id) || "",
     updated: repo.updated_at || "",
     url: repo.html_url || `https://github.com/${full}`,
     install: `github.com/${full}`,
-    official: (repo.owner && repo.owner.login) === "qier222",
+    official: (repo.owner && repo.owner.login) === "qier222"
   };
 }
 
-// 策展条目 → 卡片字段（可与实时数据合并）
+// 兜底：策展条目 → 卡片字段
 function fromCurated(c) {
   const repo = c.repo;
   const k = KNOWN[repo] || {};
+  const author = c.author || repo.split("/")[0];
   return {
     repo,
     name: k.name || c.name || repo.split("/")[1],
     desc: k.desc || c.desc || "",
     stars: c.stars ?? 0,
-    author: c.author || repo.split("/")[0],
+    author,
+    logo: c.logo || c.icon || c.avatar || "",
     avatar: c.avatar || "",
     license: c.license || "",
     updated: c.updated || "",
     url: c.url || `https://github.com/${repo}`,
     install: c.install || `github.com/${repo}`,
-    official: c.official ?? c.author === "qier222",
+    official: c.official ?? author === "qier222"
   };
 }
 
@@ -79,8 +78,6 @@ function merge(curated, topic) {
     const item = fromRepo(repo);
     const cur = map.get(item.repo);
     if (cur) {
-      // 策展条目保留名字/简介，实时数据补充星标、许可、更新时间
-      if (!cur.avatar) cur.avatar = item.avatar;
       cur.stars = item.stars;
       cur.license = cur.license || item.license;
       cur.updated = item.updated || cur.updated;
@@ -91,7 +88,35 @@ function merge(curated, topic) {
   return [...map.values()].filter((x) => x.repo !== PLAYER_REPO);
 }
 
+async function loadPrimary() {
+  try {
+    const d = await fetchJson("plugins.json");
+    if (d.plugins && d.plugins.length) return d.plugins.map(fromGenerated);
+  } catch {
+    // 忽略，走兜底
+  }
+  return null;
+}
+
+async function loadFallback() {
+  let curated = [];
+  let topic = [];
+  try {
+    curated = (await fetchJson("curated.json")).curated || [];
+  } catch {
+    // 忽略
+  }
+  try {
+    const d = await fetchJson(`${GITHUB}/search/repositories?q=topic:${TOPIC}&sort=stars&order=desc&per_page=100`);
+    topic = d.items || [];
+  } catch {
+    // 忽略
+  }
+  return merge(curated, topic);
+}
+
 function iconSources(item) {
+  if (item.logo) return [item.logo];
   const base = `https://raw.githubusercontent.com/${item.repo}/HEAD/`;
   return [base + "icon.png", base + "icon.jpg", base + "icon.webp", item.avatar].filter(Boolean);
 }
@@ -220,14 +245,6 @@ function makeCard(item) {
   return card;
 }
 
-function showLoading(el) {
-  el.innerHTML = "";
-  const p = document.createElement("p");
-  p.className = "loading";
-  p.textContent = "正在加载…";
-  el.appendChild(p);
-}
-
 function showEmpty(el, text) {
   el.innerHTML = "";
   const p = document.createElement("p");
@@ -266,10 +283,15 @@ function applyFilter() {
 
 async function main() {
   const el = document.getElementById("list");
-  showLoading(el);
+  el.innerHTML = "";
+  const p = document.createElement("p");
+  p.className = "loading";
+  p.textContent = "正在加载…";
+  el.appendChild(p);
 
-  const [curated, topic] = await Promise.all([fetchCurated(), fetchTopic()]);
-  ALL = merge(curated, topic).sort((a, b) => {
+  let items = await loadPrimary();
+  if (!items) items = await loadFallback();
+  ALL = items.sort((a, b) => {
     if (a.official !== b.official) return a.official ? -1 : 1;
     return b.stars - a.stars;
   });
