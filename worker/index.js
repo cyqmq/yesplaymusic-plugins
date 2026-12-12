@@ -33,12 +33,8 @@ export default {
     if (request.method === "OPTIONS") return preflight();
     const id = env.COMMENTS.idFromName("main");
     const store = await env.COMMENTS.get(id);
-    const res = await store.fetch(request);
-    res.headers.set("access-control-allow-origin", "*");
-    res.headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
-    res.headers.set("access-control-allow-headers", "content-type");
-    res.headers.set("access-control-max-age", "86400");
-    return res;
+    // DO 内 json() 已带上 CORS 头；不要再改 res.headers（跨边界后只读）。
+    return store.fetch(request);
   },
 };
 
@@ -52,9 +48,17 @@ function preflight() {
 }
 
 function json(body, status = 200) {
+  // CORS 头在这里就设置好：DO fetch 返回的 Response 跨边界后 headers 只读，
+  // 外层再去 res.headers.set() 会抛 "Can't modify immutable headers"。
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8" },
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
+      "access-control-allow-headers": "content-type",
+      "access-control-max-age": "86400",
+    },
   });
 }
 
