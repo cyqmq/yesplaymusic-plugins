@@ -5,21 +5,29 @@ https://cyqmq.github.io/yesplaymusic-plugins/
 
 ## 它做什么
 
-- 一个网页汇总页：把 YesPlayMusic 的音源插件以卡片展示（图标、名称、简介、星标、许可、更新时间），
+- 一个网页汇总页：把 YesPlayMusic 的音源插件以卡片展示（logo、名称、简介、星标、许可、更新时间），
   每张卡片有「复制安装链接」和「查看仓库」。
-- 一份 **`plugins.json`**：手动策展清单，供 [cyqmq.pluginstore](https://github.com/cyqmq/ypm-plugin-pluginstore)
-  （YesPlayMusic 插件）拉取。插件把这份清单和 GitHub 话题 `yesplaymusic-plugin` 的实时结果合并，
-  所以**网页上补录的插件，App 内汇总页也会出现**。
+- 一份由构建脚本生成的 **`plugins.json`**：合并策展清单 + GitHub 话题仓库，并**解析好每个仓库的 logo**。
+  [cyqmq.pluginstore](https://github.com/cyqmq/ypm-plugin-pluginstore)（YesPlayMusic 插件）直接读这份文件，
+  所以**插件不用再自己解析 logo、也不用内置任何数据**。
 
-## 数据来源（两份合并）
+## 构建（数据后端）
 
-1. **实时**：GitHub Search API `topic:yesplaymusic-plugin`，自动发现所有打了话题标签的插件。
-2. **策展**：`plugins.json` 的 `curated` 数组 —— 手动维护，用来补录**没打话题标签**的插件，
-   也可以覆盖名字/简介/官方案。
+`plugins.json` 由 `build.js` 在部署前生成（GitHub Actions 里 `node build.js`），合并三部分：
+
+1. **`curated.json` 的 `curated`** —— 手动策展，用来补录**没打话题标签**的插件；名字/简介/官方标记/logo 以此为准。
+2. **GitHub Search API** `topic:yesplaymusic-plugin` —— 自动发现，补星标/许可/更新时间。
+3. **logo 解析** —— 每个仓库依次探测 `icon.png → icon.jpg → icon.webp`，没有则留空（网页端回退到作者头像）。
+
+本地重新生成：
+
+```
+node build.js
+```
 
 ## 怎么补录插件
 
-编辑 [plugins.json](plugins.json) 的 `curated`，加入一个条目：
+编辑 [curated.json](curated.json) 的 `curated`，加入一个条目：
 
 ```jsonc
 {
@@ -33,20 +41,22 @@ https://cyqmq.github.io/yesplaymusic-plugins/
   "updated": "2026-01-01",           // 可选：最近更新
   "url": "https://github.com/owner/repo",   // 可选
   "install": "github.com/owner/repo",        // 可选
-  "avatar": "https://.../avatar.png"         // 可选：卡片图标
+  "logo": "https://.../icon.png",            // 可选：显式指定 logo（否则构建时自动探测）
+  "avatar": "https://.../avatar.png"         // 可选：无 logo 时的作者头像
 }
 ```
 
-提交后 GitHub Actions 自动部署，网页与插件都会用到新清单。
+提交后 GitHub Actions 自动构建并部署；网页与插件都会用到新清单。
 
 ## 收录你的插件
 
 给仓库打上 [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) 标签即可被自动发现；
-或者在 `plugins.json` 里手动补录。
+或者在 `curated.json` 里手动补录。
 
 ## 本地预览
 
 ```
+node build.js
 python -m http.server 8000
 # 打开 http://localhost:8000
 ```
