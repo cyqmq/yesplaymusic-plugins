@@ -1,32 +1,30 @@
 import { DurableObject } from "cloudflare:workers"; // 必须最先导入：DO 基类来自此模块
 
-// ypm-comments — 匿名评论 + 点赞后端（YesPlayMusic 插件汇总站）
+// ypm-comments — 匿名评论 + 插件评分后端（YesPlayMusic 插件汇总站）
 // Cloudflare Worker + Durable Object。无 KV/R2 绑定，数据存 DO 内部存储。
 //
-// 设计目标：完全匿名、无需登录。防滥用靠 IP 限流 + 每条评论每 IP 只能赞一次。
+// 设计目标：完全匿名、无需登录。防滥用靠 IP 限流 + 每个 IP 每插件只能评一次（可改分）。
 // Cloudflare 自动给请求加 cf-connecting-ip 头（Worker 默认开启），据此取真实 IP。
+// 评分不存明文 IP（存 hash），评论按 IP 绑定用于「只能删自己的」。
 //
 // API：
-//   GET  /api/health                          → { ok: true, count }
-//   GET  /api/comments?plugin_id=owner/repo   → 某个插件的评论列表
-//   GET  /api/data                            → 全量（按插件分组），网页一次性拉
-//   POST /api/comments  {pluginId,text,author} → 匿名发评论
-//   POST /api/like      {commentId}           → 点赞（同 IP 同评论只生效一次）
-//   POST /api/delete    {commentId}           → 删自己的评论（按 IP 校验）
+//   GET  /api/health                        → { ok, ver, count }
+//   GET  /api/comments?plugin_id=owner/repo  → 某个插件的评论列表
+//   GET  /api/ratings                        → 全量评分 { pid: {avg, count} }
+//   GET  /api/data                           → 全量（评论 + 评分），网页一次性拉
+//   POST /api/comments {pluginId,text,author} → 匿名发评论
+//   POST /api/rate     {pluginId,score}       → 给插件打分（1-5）
+//   POST /api/delete   {commentId}           → 删自己的评论（按 IP 校验）
 // CORS: *（网页与 YesPlayMusic 插件沙箱都要调）
-
-// 运行时自检：若构建环境没能注入 DurableObject，抛清晰错误而非晦涩的
-// "DurableObject is not defined"。正常情况下不会触发（import 失败会直接模块加载失败）。
-if (typeof DurableObject === "undefined") {
-  throw new Error("DurableObject 未定义：请确认 wrangler >= 3.55（推荐 4.x），且 import 来自 cloudflare:workers");
-}
 
 const MAX_TEXT = 500;
 const MAX_AUTHOR = 24;
 const RATE_CREATE = 10; // 每个 IP 每小时最多发多少条评论
-const RATE_LIKE = 60; // 每个 IP 每小时最多点赞多少次
+const RATE_RATE = 60; // 每个 IP 每小时最多评分多少次
 const RATE_WINDOW = 3600 * 1000;
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const MIN_SCORE = 1;
+const MAX_SCORE = 5;
 
 export default {
   async fetch(request, env, ctx) {
@@ -74,27 +72,35 @@ function ipOf(request) {
   return raw.split(",")[0].trim() || "unknown";
 }
 
-// ---------------------------------------------------------------------------
-// 存储：每条评论一个 key（comment:<id>），另有一个 index 存 id 列表。
-// DO 的 storage.kv 单个 value 上限 1MB，所以不能把整个数据集塞进一个 value。
-// ---------------------------------------------------------------------------
+// 评分只存 IP 的 hash，避免评分记录里出现明文 IP
+function ipHash(ip) {
+  let h = 5381;
+  for (let i = 0; i < ip.length; i++) h = ((h << 5) + h + ip.charCodeAt(i)) | 0;
+  return "h" + (h >>> 0).toString(16);
+}
+
+function avgOf(by) {
+  const v = Object.values(by);
+  if (!v.length) return 0;
+  return Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10;
+}
+
 export class CommentStore extends DurableObject {
-  // 注意：Durable Object 没有 init() 生命周期钩子！
-  // 初始化必须在 constructor(state, env) 里做（super() 之后 storage 即可用）。
-  // 之前用 async init() 加载数据，但该方法从未被调用，this.ids 一直是 undefined，
-  // fetch 里 this.ids.length 抛 TypeError → 请求 500 (Error 1101)。
   constructor(state, env) {
     super(state, env);
-    // 基类不直接暴露 this.storage（在 this.ctx.storage），这里显式挂上，方便 this.storage.kv 使用。
+    // 基类不直接暴露 this.storage（在 this.ctx.storage），这里显式挂上。
     this.storage = state.storage;
     this.cache = new Map();
-    this.ids = null; // null 表示尚未从持久存储加载
+    this.ids = null; // 评论 id 列表（null = 未加载）
+    this.ratingIds = null; // 被评过分的 pluginId 列表
   }
 
   async _load() {
-    if (this.ids !== null) return; // 同一 actor 内已加载
+    if (this.ids !== null) return;
     const idxRaw = await this.storage.kv.get("index");
     this.ids = idxRaw ? JSON.parse(idxRaw) : [];
+    const rIdx = await this.storage.kv.get("ratingindex");
+    this.ratingIds = rIdx ? JSON.parse(rIdx) : [];
   }
 
   async _put(c) {
@@ -135,7 +141,7 @@ export class CommentStore extends DurableObject {
     let b = r[ip];
     const now = Date.now();
     if (!b || now - b.t > RATE_WINDOW) b = { n: 0, t: now };
-    const limit = kind === "create" ? RATE_CREATE : RATE_LIKE;
+    const limit = kind === "create" ? RATE_CREATE : RATE_RATE;
     const ok = b.n < limit;
     b.n = b.n + 1;
     r[ip] = b;
@@ -143,21 +149,24 @@ export class CommentStore extends DurableObject {
   }
 
   async fetch(request) {
-    await this._load(); // fetch 可能先于任何初始化被调用，必须先加载索引
+    await this._load();
     const url = new URL(request.url);
     const ip = ipOf(request);
     if (request.method === "GET" && url.pathname === "/api/health") {
-      return json({ ok: true, ver: "v2", count: this.ids.length });
+      return json({ ok: true, ver: "v3", count: this.ids.length });
     }
     if (request.method === "GET" && url.pathname === "/api/comments") {
       return this._list(url.searchParams.get("plugin_id"));
+    }
+    if (request.method === "GET" && url.pathname === "/api/ratings") {
+      return this._ratings();
     }
     if (request.method === "GET" && url.pathname === "/api/data") return this._data();
     if (request.method === "POST" && url.pathname === "/api/comments") {
       return this._create(request, ip);
     }
-    if (request.method === "POST" && url.pathname === "/api/like") {
-      return this._like(request, ip);
+    if (request.method === "POST" && url.pathname === "/api/rate") {
+      return this._rate(request, ip);
     }
     if (request.method === "POST" && url.pathname === "/api/delete") {
       return this._removeComment(request, ip);
@@ -174,6 +183,22 @@ export class CommentStore extends DurableObject {
     return json({ comments: list });
   }
 
+  async _ratings() {
+    return json({ ratings: await this._ratingsMap() });
+  }
+
+  async _ratingsMap() {
+    const out = {};
+    for (const pid of this.ratingIds) {
+      const raw = await this.storage.kv.get("rating:" + pid);
+      if (!raw) continue;
+      const by = JSON.parse(raw).by || {};
+      const v = Object.values(by);
+      out[pid] = { avg: avgOf(by), count: v.length };
+    }
+    return out;
+  }
+
   async _data() {
     const all = await this._allComments();
     const byPlugin = {};
@@ -184,7 +209,37 @@ export class CommentStore extends DurableObject {
     for (const k of Object.keys(byPlugin)) {
       byPlugin[k].sort((a, b) => b.createdAt - a.createdAt);
     }
-    return json({ generatedAt: new Date().toISOString(), plugins: byPlugin });
+    return json({ generatedAt: new Date().toISOString(), plugins: byPlugin, ratings: await this._ratingsMap() });
+  }
+
+  // 给插件打分：1-5 分，同 IP 同插件只能评一次（可反复改分）
+  async _rate(request, ip) {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return err("body 不是 JSON");
+    }
+    const pluginId = String(body.pluginId || "");
+    const score = Number(body.score);
+    if (!REPO_RE.test(pluginId)) return err("pluginId 必须是 owner/repo");
+    if (!Number.isFinite(score) || score < MIN_SCORE || score > MAX_SCORE || Math.floor(score) !== score) {
+      return err("score 必须是 " + MIN_SCORE + "-" + MAX_SCORE + " 的整数");
+    }
+    if (!this._allowed(ip, "like")) return err("评分太频繁", 429);
+
+    const key = "rating:" + pluginId;
+    const raw = await this.storage.kv.get(key);
+    const st = raw ? JSON.parse(raw) : { pluginId, by: {} };
+    st.by[ipHash(ip)] = score;
+    await this.storage.kv.put(key, JSON.stringify(st));
+
+    if (!this.ratingIds.includes(pluginId)) {
+      this.ratingIds.push(pluginId);
+      await this.storage.kv.put("ratingindex", JSON.stringify(this.ratingIds));
+    }
+    const v = Object.values(st.by);
+    return json({ pluginId, score, avg: avgOf(st.by), count: v.length });
   }
 
   async _create(request, ip) {
@@ -216,32 +271,11 @@ export class CommentStore extends DurableObject {
       author,
       text,
       ip,
-      likes: 0,
-      likedBy: [],
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
     await this._put(c);
     return json({ comment: publicOf(c) }, 201);
-  }
-
-  async _like(request, ip) {
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return err("body 不是 JSON");
-    }
-    const id = String(body.commentId || "");
-    const c = await this._get(id);
-    if (!c) return err("评论不存在", 404);
-    if (c.likedBy.includes(ip)) return json({ likes: c.likes, already: true });
-    if (!this._allowed(ip, "like")) return err("点赞太频繁", 429);
-    c.likedBy.push(ip);
-    c.likes += 1;
-    c.updatedAt = Date.now();
-    await this._put(c);
-    return json({ likes: c.likes });
   }
 
   async _removeComment(request, ip) {
@@ -266,7 +300,6 @@ function publicOf(c) {
     pluginId: c.pluginId,
     author: c.author || "匿名用户",
     text: c.text,
-    likes: c.likes || 0,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   };
