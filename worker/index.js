@@ -13,6 +13,10 @@
 //   POST /api/delete    {commentId}           → 删自己的评论（按 IP 校验）
 // CORS: *（网页与 YesPlayMusic 插件沙箱都要调）
 
+// Cloudflare 运行时不隐式提供 DurableObject 基类，必须显式导入，
+// 否则 `extends DurableObject` 会抛 "DurableObject is not defined"。
+import { DurableObject } from "cloudflare:workers";
+
 const MAX_TEXT = 500;
 const MAX_AUTHOR = 24;
 const RATE_CREATE = 10; // 每个 IP 每小时最多发多少条评论
