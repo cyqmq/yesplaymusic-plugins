@@ -3,8 +3,19 @@
   "name": "ypm-comments",
   "main": "index.js",
   "compatibility_date": "2026-01-01",
+  // DO 声明：class_name 指向 index.js 里导出的类，name 是代码里访问它的句柄
+  // （env.COMMENTS）。缺这个，Cloudflare 不会知道要部署/实例化哪个类。
   "durable_objects": {
     "bindings": [{ "name": "COMMENTS", "class_name": "CommentStore" }]
   },
+  // DO 必须通过 migration 注册到生产 worker 版本，否则实例化时报
+  // "Unknown durable object class: 'CommentStore'"。
+  // new_sqlite_classes：使用 storage.kv / storage.sql（本 worker 用 storage.kv）。
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["CommentStore"]
+    }
+  ],
   "observability": { "enabled": true }
 }
