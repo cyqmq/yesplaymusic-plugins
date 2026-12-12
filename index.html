@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YesPlayMusic 音源插件汇总</title>
+  <meta name="description" content="YesPlayMusic 音源插件汇总页：收录官方与社区插件（含未打话题标签的手动策展条目），一键复制安装链接。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>YesPlayMusic 音源插件汇总</h1>
+    <p class="subtitle">
+      收录官方与社区插件，含手动策展的条目。安装：YesPlayMusic → 设置 → 插件 → 安装插件，粘贴复制到的仓库地址。
+    </p>
+    <p class="official-link">
+      插件开发文档：<a href="https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md" target="_blank" rel="noopener">plugins.md</a>
+      · 数据源：<a href="plugins.json" target="_blank" rel="noopener">plugins.json</a>
+    </p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <input id="search" class="search" type="search" placeholder="搜索插件名 / 作者 / 简介…" autocomplete="off" />
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-filter="all">全部</button>
+        <button class="tab" data-filter="official">官方</button>
+        <button class="tab" data-filter="community">社区</button>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <p class="note">
+      数据来自 GitHub 话题 <code>yesplaymusic-plugin</code>（实时）与手动策展清单 <code>plugins.json</code>。
+      顺序代表热度（星标数），不代表质量、安全性或推荐倾向。本项目是第三方汇总，非 YesPlayMusic 官方项目。
+    </p>
+
+    <section>
+      <h2 id="section-title">全部插件</h2>
+      <div id="list" class="grid"></div>
+    </section>
+
+    <section class="contribute">
+      <h2>收录你的插件</h2>
+      <p>
+        给仓库打上 <code>yesplaymusic-plugin</code> 标签即可被自动发现；未打标签的插件可在
+        <a href="plugins.json" target="_blank" rel="noopener">plugins.json</a> 的 <code>curated</code> 里手动补录
+        （插件会拉取同一份文件，补录后 App 内汇总页也会出现）。
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>本页数据来自 GitHub 公开接口与本站 plugins.json，实时获取。</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
