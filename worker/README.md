@@ -42,12 +42,14 @@ curl https://ypm-comments.<子域>.workers.dev/api/health
 |---|---|---|
 | GET | `/api/health` | 健康检查，返回评论总数 |
 | GET | `/api/comments?plugin_id=owner/repo` | 某个插件的评论（按时间倒序） |
-| GET | `/api/data` | 全量数据，按插件分组 |
+| GET | `/api/ratings` | 全量评分：`{ ratings: { "owner/repo": {avg, count} } }` |
+| GET | `/api/data` | 全量数据（评论按插件分组 + 评分），网页一次性拉 |
 | POST | `/api/comments` | `{pluginId, text, author?}` 发评论 |
-| POST | `/api/like` | `{commentId}` 点赞 |
+| POST | `/api/rate` | `{pluginId, score}` 给插件打分（1–5 整数；同 IP 可改分） |
 | POST | `/api/delete` | `{commentId}` 删除自己的评论 |
 
-字段约束：`pluginId` 必须是 `owner/repo`；`text` 1–500 字符；`author` ≤24 字符（空则显示「匿名用户」）。
+字段约束：`pluginId` 必须是 `owner/repo`；`text` 1–500 字符；`author` ≤24 字符（空则显示「匿名用户」）；
+`score` 必须是 1–5 的整数。评分按 IP 去重（每个 IP 每插件一条，可反复改分），不存明文 IP（存 hash）。
 
 ## 数据结构（示例）
 
