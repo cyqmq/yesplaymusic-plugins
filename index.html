@@ -35,6 +35,36 @@
       顺序代表热度（星标数），不代表质量、安全性或推荐倾向。本项目是第三方汇总，非 YesPlayMusic 官方项目。
     </p>
 
+    <section class="diag">
+      <div class="diag-head">
+        <h2>网络诊断 · 镜像 &amp; 测速</h2>
+        <button id="diag-run" class="btn primary" type="button">开始测试</button>
+      </div>
+      <p class="diag-tip">
+        测试到本站、GitHub 各端点与常用加速镜像的连通性、延迟与下载速度
+        （下载本站 <code>plugins.json</code> 与 GitHub API 响应，数据量很小）。
+        若直连 <code>raw.githubusercontent.com</code> / <code>api.github.com</code> 不可达而某个代理可达，
+        可用该代理前缀拼接 GitHub 链接来下载插件源码或安装包。
+        加速镜像由第三方公益维护、可能随时失效，结果仅供参考。
+      </p>
+      <div class="diag-status" id="diag-status" role="status"></div>
+      <div class="diag-wrap">
+        <table class="diag-table">
+          <thead>
+            <tr>
+              <th>节点</th>
+              <th>类型</th>
+              <th>状态</th>
+              <th>延迟</th>
+              <th>耗时</th>
+              <th>速度</th>
+            </tr>
+          </thead>
+          <tbody id="diag-body"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section>
       <h2 id="section-title">全部插件</h2>
       <div id="list" class="grid"></div>
