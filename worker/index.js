@@ -131,7 +131,7 @@ export class CommentStore extends DurableObject {
     const url = new URL(request.url);
     const ip = ipOf(request);
     if (request.method === "GET" && url.pathname === "/api/health") {
-      return json({ ok: true, count: this.ids.length });
+      return json({ ok: true, ver: "v2", count: this.ids.length });
     }
     if (request.method === "GET" && url.pathname === "/api/comments") {
       return this._list(url.searchParams.get("plugin_id"));
