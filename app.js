@@ -281,6 +281,184 @@ function applyFilter() {
     filter === "official" ? "官方插件" : filter === "community" ? "社区插件" : "全部插件";
 }
 
+// ---------------------------------------------------------------------------
+// 网络诊断：GitHub 各端点的延迟/测速 + 常用加速镜像的连通性
+// 直连类（本站/raw/api/jsDelivr）带 CORS，可流式读响应体算真实下载速度；
+// 第三方加速代理基本没有 CORS 头，浏览器读不到响应体，只能测「连通 + 耗时」。
+// ---------------------------------------------------------------------------
+const DIAG_TIMEOUT = 15000;
+const DIAG_RAW = "https://raw.githubusercontent.com/cyqmq/yesplaymusic-plugins/HEAD/plugins.json";
+// 加速镜像地址变化很快（公益维护、常换域名），这里按 2026-12 实测仍可用的几条维护。
+const DIAG_NODES = [
+  { label: "本站 plugins.json", type: "直连", url: "./plugins.json" },
+  { label: "raw.githubusercontent", type: "直连", url: DIAG_RAW },
+  {
+    label: "api.github.com",
+    type: "直连",
+    url:
+      "https://api.github.com/search/repositories?q=topic:yesplaymusic-plugin&sort=stars&order=desc&per_page=100"
+  },
+  { label: "github.com 网页", type: "直连", url: "https://github.com/cyqmq/yesplaymusic-plugins", mode: "no-cors" },
+  { label: "cdn.jsdelivr.net", type: "CDN", url: "https://cdn.jsdelivr.net/gh/cyqmq/yesplaymusic-plugins@main/plugins.json" },
+  { label: "gh-proxy.com", type: "代理", url: "https://gh-proxy.com/" + DIAG_RAW, mode: "no-cors" },
+  { label: "ghfast.top", type: "代理", url: "https://ghfast.top/" + DIAG_RAW, mode: "no-cors" },
+  { label: "ghproxy.net", type: "代理", url: "https://ghproxy.net/" + DIAG_RAW, mode: "no-cors" },
+  { label: "v6.gh-proxy.org", type: "代理", url: "https://v6.gh-proxy.org/" + DIAG_RAW, mode: "no-cors" },
+  { label: "cdn.gh-proxy.org", type: "代理", url: "https://cdn.gh-proxy.org/" + DIAG_RAW, mode: "no-cors" },
+  { label: "cdn.gh-proxy.com", type: "代理", url: "https://cdn.gh-proxy.com/" + DIAG_RAW, mode: "no-cors" },
+  { label: "gh-proxy.gdpicp.top", type: "代理", url: "https://gh-proxy.gdpicp.top/" + DIAG_RAW, mode: "no-cors" }
+];
+
+function formatSpeed(bytes, ms) {
+  if (!bytes || ms <= 0) return "—";
+  const mbps = bytes / 1048576 / (ms / 1000);
+  if (mbps >= 1) return mbps.toFixed(2) + " MB/s";
+  return (bytes / 1024 / (ms / 1000)).toFixed(1) + " KB/s";
+}
+
+// AbortController 比 AbortSignal.timeout 兼容性更好（旧浏览器没有 timeout）
+function diagAbort() {
+  const c = new AbortController();
+  setTimeout(() => c.abort(), DIAG_TIMEOUT);
+  return c.signal;
+}
+
+async function probeNode(node) {
+  // cache-bust：CDN/代理会缓存，加查询串保证每次都真实下载
+  const sep = node.url.includes("?") ? "&" : "?";
+  const url = node.url + sep + "_diag=" + Date.now() + Math.random().toFixed(6);
+  const t0 = performance.now();
+  const signal = diagAbort();
+  const init = node.mode === "no-cors"
+    ? { mode: "no-cors", redirect: "follow", signal }
+    : { mode: "cors", redirect: "follow", cache: "no-cache", signal };
+  try {
+    const res = await fetch(url, init);
+    const tHead = performance.now();
+    if (node.mode === "no-cors") {
+      // opaque 响应：读不到状态与字节数，但下载确实走完了，耗时可作为快慢参考
+      return { node, ok: true, status: 0, latency: null, total: Math.round(tHead - t0), speed: null, note: "连通（无 CORS，读不到响应体）" };
+    }
+    let bytes = 0;
+    const reader = res.body ? res.body.getReader() : null;
+    if (reader) {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+      }
+    }
+    const tEnd = performance.now();
+    const ok = res.status >= 200 && res.status < 400;
+    return {
+      node,
+      ok,
+      status: res.status,
+      latency: Math.round(tHead - t0),
+      total: Math.round(tEnd - t0),
+      speed: ok && bytes > 0 ? formatSpeed(bytes, tEnd - t0) : "—",
+      bytes,
+      note: "HTTP " + res.status
+    };
+  } catch (e) {
+    const tEnd = performance.now();
+    const timeout = e && (e.name === "TimeoutError" || e.name === "AbortError");
+    return {
+      node,
+      ok: false,
+      status: 0,
+      latency: null,
+      total: Math.round(tEnd - t0),
+      speed: "—",
+      note: timeout ? "超时" : (e && e.message ? e.message : "失败")
+    };
+  }
+}
+
+function diagRow(r) {
+  const tr = document.createElement("tr");
+  if (r.ok) tr.classList.add("ok"); else tr.classList.add("fail");
+
+  const cellLabel = document.createElement("td");
+  const b = document.createElement("b");
+  b.textContent = r.node.label;
+  cellLabel.appendChild(b);
+  if (r.ok) {
+    const tip = document.createElement("a");
+    tip.href = r.node.url;
+    tip.target = "_blank";
+    tip.rel = "noopener";
+    tip.textContent = "打开";
+    cellLabel.appendChild(document.createTextNode(" "));
+    cellLabel.appendChild(tip);
+  }
+  tr.appendChild(cellLabel);
+
+  const cellType = document.createElement("td");
+  cellType.textContent = r.node.type;
+  tr.appendChild(cellType);
+
+  const cellStatus = document.createElement("td");
+  cellStatus.textContent = (r.ok ? "✓ " : "✗ ") + (r.note || "");
+  tr.appendChild(cellStatus);
+
+  const cellLat = document.createElement("td");
+  cellLat.textContent = r.latency === null ? "—" : r.latency + " ms";
+  tr.appendChild(cellLat);
+
+  const cellTotal = document.createElement("td");
+  cellTotal.textContent = r.total + " ms";
+  tr.appendChild(cellTotal);
+
+  const cellSpeed = document.createElement("td");
+  cellSpeed.textContent = r.speed || "—";
+  tr.appendChild(cellSpeed);
+
+  return tr;
+}
+
+async function runDiag() {
+  const body = document.getElementById("diag-body");
+  const status = document.getElementById("diag-status");
+  const btn = document.getElementById("diag-run");
+  if (btn.disabled) return;
+
+  btn.disabled = true;
+  body.innerHTML = "";
+  let done = 0;
+  status.textContent = `测试中… 0 / ${DIAG_NODES.length}`;
+
+  const rows = await Promise.all(
+    DIAG_NODES.map(async (node) => {
+      const r = await probeNode(node);
+      done += 1;
+      status.textContent = `测试中… ${done} / ${DIAG_NODES.length}`;
+      return r;
+    })
+  );
+
+  rows.sort((a, b) => {
+    if (a.ok !== b.ok) return a.ok ? -1 : 1;
+    return (a.total || 0) - (b.total || 0);
+  });
+  rows.forEach((r) => body.appendChild(diagRow(r)));
+
+  const okDirect = rows.find((r) => r.ok && r.node.type === "直连" && r.node.label.includes("raw"));
+  const okProxy = rows.find((r) => r.ok && r.node.type === "代理");
+  const directOk = rows.filter((r) => r.ok && r.node.type === "直连").length;
+  let advice = "";
+  if (rows.some((r) => r.ok && r.node.type === "直连")) advice = "直连 GitHub 可用，正常安装即可。";
+  else if (okProxy) advice = `直连不可用；可改用代理前缀下载：https://${okProxy.node.label}/https://raw.githubusercontent.com/…`;
+  else advice = "本次所有节点都不可达，可稍后重试或检查网络。";
+  status.textContent = `测试完成（直连可用 ${directOk} / ${DIAG_NODES.length}）· ${advice}`;
+  btn.disabled = false;
+}
+
+function initDiag() {
+  const btn = document.getElementById("diag-run");
+  btn.addEventListener("click", () => runDiag());
+}
+
 async function main() {
   const el = document.getElementById("list");
   el.innerHTML = "";
@@ -310,3 +488,4 @@ async function main() {
 }
 
 main();
+initDiag();
