@@ -81,6 +81,8 @@ export class CommentStore extends DurableObject {
   // fetch 里 this.ids.length 抛 TypeError → 请求 500 (Error 1101)。
   constructor(state, env) {
     super(state, env);
+    // 基类不直接暴露 this.storage（在 this.ctx.storage），这里显式挂上，方便 this.storage.kv 使用。
+    this.storage = state.storage;
     this.cache = new Map();
     this.ids = null; // null 表示尚未从持久存储加载
   }
