@@ -1,3 +1,5 @@
+import { DurableObject } from "cloudflare:workers"; // 必须最先导入：DO 基类来自此模块
+
 // ypm-comments — 匿名评论 + 点赞后端（YesPlayMusic 插件汇总站）
 // Cloudflare Worker + Durable Object。无 KV/R2 绑定，数据存 DO 内部存储。
 //
@@ -13,9 +15,11 @@
 //   POST /api/delete    {commentId}           → 删自己的评论（按 IP 校验）
 // CORS: *（网页与 YesPlayMusic 插件沙箱都要调）
 
-// Cloudflare 运行时不隐式提供 DurableObject 基类，必须显式导入，
-// 否则 `extends DurableObject` 会抛 "DurableObject is not defined"。
-import { DurableObject } from "cloudflare:workers";
+// 运行时自检：若构建环境没能注入 DurableObject，抛清晰错误而非晦涩的
+// "DurableObject is not defined"。正常情况下不会触发（import 失败会直接模块加载失败）。
+if (typeof DurableObject === "undefined") {
+  throw new Error("DurableObject 未定义：请确认 wrangler >= 3.55（推荐 4.x），且 import 来自 cloudflare:workers");
+}
 
 const MAX_TEXT = 500;
 const MAX_AUTHOR = 24;
