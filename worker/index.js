@@ -153,20 +153,23 @@ export class CommentStore extends DurableObject {
     const url = new URL(request.url);
     const ip = ipOf(request);
     if (request.method === "GET" && url.pathname === "/api/health") {
-      return json({ ok: true, ver: "v3", count: this.ids.length });
+      return json({ ok: true, ver: "v4", count: this.ids.length });
     }
     if (request.method === "GET" && url.pathname === "/api/comments") {
-      return this._list(url.searchParams.get("plugin_id"));
+      return this._list(url.searchParams.get("plugin_id"), ip);
     }
     if (request.method === "GET" && url.pathname === "/api/ratings") {
       return this._ratings();
     }
-    if (request.method === "GET" && url.pathname === "/api/data") return this._data();
+    if (request.method === "GET" && url.pathname === "/api/data") return this._data(ip);
     if (request.method === "POST" && url.pathname === "/api/comments") {
       return this._create(request, ip);
     }
     if (request.method === "POST" && url.pathname === "/api/rate") {
       return this._rate(request, ip);
+    }
+    if (request.method === "POST" && url.pathname === "/api/comment-like") {
+      return this._commentLike(request, ip);
     }
     if (request.method === "POST" && url.pathname === "/api/delete") {
       return this._removeComment(request, ip);
@@ -174,12 +177,12 @@ export class CommentStore extends DurableObject {
     return err("not found", 404);
   }
 
-  async _list(pluginId) {
+  async _list(pluginId, ip) {
     const all = await this._allComments();
     const list = all
       .filter((c) => !pluginId || c.pluginId === pluginId)
       .sort((a, b) => b.createdAt - a.createdAt)
-      .map((c) => publicOf(c));
+      .map((c) => publicOf(c, ip));
     return json({ comments: list });
   }
 
@@ -199,11 +202,11 @@ export class CommentStore extends DurableObject {
     return out;
   }
 
-  async _data() {
+  async _data(ip) {
     const all = await this._allComments();
     const byPlugin = {};
     for (const c of all) {
-      const p = publicOf(c);
+      const p = publicOf(c, ip);
       (byPlugin[c.pluginId] ||= []).push(p);
     }
     for (const k of Object.keys(byPlugin)) {
@@ -242,6 +245,34 @@ export class CommentStore extends DurableObject {
     return json({ pluginId, score, avg: avgOf(st.by), count: v.length });
   }
 
+  // 评论点赞/取消（on=true 赞，on=false 取消），按 IP 去重
+  async _commentLike(request, ip) {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return err("body 不是 JSON");
+    }
+    const id = String(body.commentId || "");
+    const on = !!body.on;
+    const c = await this._get(id);
+    if (!c) return err("评论不存在", 404);
+    if (!this._allowed(ip, "like")) return err("操作太频繁", 429);
+
+    const likedBy = c.likedBy || [];
+    const has = likedBy.includes(ip);
+    if (on && !has) {
+      likedBy.push(ip);
+    } else if (!on && has) {
+      const idx = likedBy.indexOf(ip);
+      if (idx >= 0) likedBy.splice(idx, 1);
+    }
+    c.likedBy = likedBy;
+    c.updatedAt = Date.now();
+    await this._put(c);
+    return json({ likes: likedBy.length, liked: likedBy.includes(ip) });
+  }
+
   async _create(request, ip) {
     let body;
     try {
@@ -271,6 +302,7 @@ export class CommentStore extends DurableObject {
       author,
       text,
       ip,
+      likedBy: [],
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
@@ -294,12 +326,15 @@ export class CommentStore extends DurableObject {
   }
 }
 
-function publicOf(c) {
+function publicOf(c, ip) {
+  const likedBy = c.likedBy || [];
   return {
     id: c.id,
     pluginId: c.pluginId,
     author: c.author || "匿名用户",
     text: c.text,
+    likes: likedBy.length,
+    liked: !!ip && likedBy.includes(ip),
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   };
