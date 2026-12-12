@@ -163,6 +163,15 @@ section h2 { margin: 0 0 16px; font-size: 22px; letter-spacing: -0.3px; }
 .contribute h2 { margin-top: 0; }
 .contribute p { margin: 0; color: var(--text-2); font-size: 14px; }
 
+/* ---- 评论（Utterances） ---- */
+.comments {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; margin-top: 40px;
+}
+.comments h2 { margin-top: 0; }
+.comments-note { margin: 0 0 16px; color: var(--text-3); font-size: 13px; }
+.comments iframe { display: block; width: 100%; border: 0; }
+
 footer { text-align: center; padding: 24px; color: var(--text-3); font-size: 13px; }
 
 .loading, .empty {
