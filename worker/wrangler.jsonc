@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ypm-comments",
+  "main": "index.js",
+  "compatibility_date": "2026-01-01",
+  "durable_objects": {
+    "bindings": [{ "name": "COMMENTS", "class_name": "CommentStore" }]
+  },
+  "observability": { "enabled": true }
+}
