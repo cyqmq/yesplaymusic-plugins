@@ -18,6 +18,15 @@ cd worker                # 本目录
 wrangler deploy          # 部署，输出 https://ypm-comments.<你的子域>.workers.dev
 ```
 
+> **关于 Durable Object 的声明**：`wrangler.jsonc` 里有两处，缺一不可：
+> 1. `durable_objects.bindings` —— 告诉 Cloudflare 部署/实例化哪个类（`class_name: CommentStore`），
+>    并给代码一个访问句柄（`env.COMMENTS`）；
+> 2. `migrations` —— DO 类必须通过 migration 正式注册到生产版本，否则实例化时会报
+>    **`Unknown durable object class: 'CommentStore'`**。本项目已用 `new_sqlite_classes` 声明。
+>
+> 若首次部署仍提示需要运行 migration，去 Cloudflare 控制台 → 该 Worker → **Settings → Durable Objects**，
+> 点 **Run migrations**（或升级 wrangler 后直接重跑 `wrangler deploy`，新版会自动应用）。
+
 部署完把输出的 URL 发我，我把它接到网页（`app.js` 的 `COMMENTS_API`）和插件（`plugin.json` 权限 + `index.js` 常量）里。
 
 验证：
