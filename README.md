@@ -1,0 +1,56 @@
+# YesPlayMusic 音源插件汇总（GitHub Pages）
+
+第三方整理的 [YesPlayMusic](https://github.com/qier222/YesPlayMusic) 音源插件**汇总页**，托管在 GitHub Pages：
+https://cyqmq.github.io/yesplaymusic-plugins/
+
+## 它做什么
+
+- 一个网页汇总页：把 YesPlayMusic 的音源插件以卡片展示（图标、名称、简介、星标、许可、更新时间），
+  每张卡片有「复制安装链接」和「查看仓库」。
+- 一份 **`plugins.json`**：手动策展清单，供 [cyqmq.pluginstore](https://github.com/cyqmq/ypm-plugin-pluginstore)
+  （YesPlayMusic 插件）拉取。插件把这份清单和 GitHub 话题 `yesplaymusic-plugin` 的实时结果合并，
+  所以**网页上补录的插件，App 内汇总页也会出现**。
+
+## 数据来源（两份合并）
+
+1. **实时**：GitHub Search API `topic:yesplaymusic-plugin`，自动发现所有打了话题标签的插件。
+2. **策展**：`plugins.json` 的 `curated` 数组 —— 手动维护，用来补录**没打话题标签**的插件，
+   也可以覆盖名字/简介/官方案。
+
+## 怎么补录插件
+
+编辑 [plugins.json](plugins.json) 的 `curated`，加入一个条目：
+
+```jsonc
+{
+  "repo": "owner/repo",              // 必填：GitHub 仓库全名
+  "name": "显示名",                  // 可选
+  "desc": "一句简介",                // 可选
+  "author": "owner",                 // 可选：默认取 repo 的 owner
+  "official": false,                 // 可选：官方插件会置顶显示
+  "license": "MIT",                  // 可选
+  "stars": 0,                        // 可选：覆盖实时星标
+  "updated": "2026-01-01",           // 可选：最近更新
+  "url": "https://github.com/owner/repo",   // 可选
+  "install": "github.com/owner/repo",        // 可选
+  "avatar": "https://.../avatar.png"         // 可选：卡片图标
+}
+```
+
+提交后 GitHub Actions 自动部署，网页与插件都会用到新清单。
+
+## 收录你的插件
+
+给仓库打上 [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) 标签即可被自动发现；
+或者在 `plugins.json` 里手动补录。
+
+## 本地预览
+
+```
+python -m http.server 8000
+# 打开 http://localhost:8000
+```
+
+## 协议
+
+[MIT](LICENSE)。本项目是第三方汇总，非 YesPlayMusic 官方项目；只聚合展示插件信息，不分发任何音乐内容。
