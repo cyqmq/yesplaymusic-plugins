@@ -53,6 +53,17 @@ node build.js
 给仓库打上 [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) 标签即可被自动发现；
 或者在 `curated.json` 里手动补录。
 
+## 网络诊断 & 测速
+
+页面里有一个「网络诊断 · 镜像 & 测速」区块（在插件列表上方），点「开始测试」会并行探测：
+
+- **直连端点**：本站 `plugins.json`、`raw.githubusercontent.com`、`api.github.com`（Search）、`github.com` 网页、jsDelivr CDN；
+- **常用加速代理**：`gh-proxy.com`、`ghfast.top`、`ghproxy.net`、`v6.gh-proxy.org`、`cdn.gh-proxy.org` 等（按 2026-12 实测维护）。
+
+带 CORS 的节点用流式读响应体算**真实下载速度**；加速代理大多没有 CORS 头，浏览器读不到响应体，
+只显示**连通性 + 耗时**。若直连 `raw` / `api` 不可达而某个代理可达，可用该代理前缀拼接 GitHub 链接下载插件源码/安装包。
+镜像站点由第三方公益维护、可能随时失效，结果仅供参考。
+
 ## 本地预览
 
 ```
