@@ -194,6 +194,12 @@ section h2 { margin: 0 0 16px; font-size: 22px; letter-spacing: -0.3px; }
 .comment-list li p { margin: 4px 0 0; color: var(--text-2); line-height: 1.6; word-break: break-word; }
 .c-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .c-head span { color: var(--text-3); font-size: 12px; }
+.c-like {
+  background: none; border: 0; cursor: pointer; font-size: 12px; color: var(--text-3);
+  padding: 1px 6px; border-radius: 10px; margin-left: auto;
+}
+.c-like:hover { color: var(--text-2); background: var(--accent-soft); }
+.c-like.on { color: var(--accent); font-weight: 600; }
 .c-none { color: var(--text-3); }
 .comment-input { display: flex; flex-direction: column; gap: 6px; }
 .c-author {
