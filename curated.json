@@ -1,3 +1,40 @@
 {
-  "curated": []
+  "curated": [
+    {
+      "repo": "zhuzhengjundev/ypm-plugin-musicsquare",
+      "name": "皮卡丘的音乐站 MusicSquare",
+      "desc": "用 MusicSquare 的公共接口聚合网易云、QQ、酷我、JOOX 四个音源，搜索、播放与歌词都免登录。",
+      "category": "音源"
+    },
+    {
+      "repo": "zhuzhengjundev/ypm-plugin-musicdock",
+      "name": "音乐坞 MusicDock",
+      "desc": "网易云做目录，音频走 GD 音乐台与酷我双线路并自动互换兜底，搜索额外合并 5sing、Audius、ccMixter、Jamendo。完全免登录。",
+      "category": "音源"
+    },
+    {
+      "repo": "hxy123728/ypm-plugin-bilibili",
+      "name": "Bilibili",
+      "desc": "Stream music videos, multi-part albums, uploader channels, and favorites from Bilibili.",
+      "category": "音源"
+    },
+    {
+      "repo": "Yasin27878/ypm-netease-plugin",
+      "name": "网易云音乐",
+      "desc": "网易云音乐：搜索、扫码登录、喜欢的音乐、歌单、每日推荐、私人 FM、云盘、评论和逐字歌词。无需 API 服务器。",
+      "category": "音源"
+    },
+    {
+      "repo": "LostStarsZzz/ypm-kugou-plugin",
+      "name": "酷狗概念版",
+      "desc": "酷狗概念版曲库：搜索、专辑、歌手、歌单、排行榜、每日推荐、我的歌单、歌词与播放。播放遵循账号会员与版权权限，不提供解锁或下载。",
+      "category": "音源"
+    },
+    {
+      "repo": "PlasticLove9/ypm-plugin-netease-ytbili",
+      "name": "网易云音乐 (YouTube/B站补源)",
+      "desc": "网易云扫码登录与歌单同步；遇到会员或地区限制无法播放时，自动在线切换至 YouTube 或 Bilibili 音源（纯在线不下载）。",
+      "category": "音源"
+    }
+  ]
 }
