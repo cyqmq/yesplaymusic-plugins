@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T15:21:11.691Z",
+  "generatedAt": "2026-12-14T14:42:31.584Z",
   "plugins": [
     {
       "repo": "qier222/ypm-plugin-emby",
@@ -12,33 +12,8 @@
       "updated": "2026-12-09T09:24:28Z",
       "url": "https://github.com/qier222/ypm-plugin-emby",
       "install": "github.com/qier222/ypm-plugin-emby",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-emby/HEAD/icon.png"
-    },
-    {
-      "repo": "qier222/ypm-plugin-plex",
-      "name": "ypm-plugin-plex",
-      "desc": "Official Plex Media Server music source plugin for YesPlayMusic 3.0",
-      "author": "qier222",
-      "official": true,
-      "stars": 2,
-      "license": "MIT",
-      "updated": "2026-12-09T09:24:40Z",
-      "url": "https://github.com/qier222/ypm-plugin-plex",
-      "install": "github.com/qier222/ypm-plugin-plex",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-plex/HEAD/icon.png"
-    },
-    {
-      "repo": "qier222/ypm-plugin-lastfm",
-      "name": "ypm-plugin-lastfm",
-      "desc": "Last.fm scrobbler plugin for YesPlayMusic",
-      "author": "qier222",
-      "official": true,
-      "stars": 2,
-      "license": "MIT",
-      "updated": "2026-12-09T09:24:35Z",
-      "url": "https://github.com/qier222/ypm-plugin-lastfm",
-      "install": "github.com/qier222/ypm-plugin-lastfm",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-lastfm/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-emby/HEAD/icon.png",
+      "category": "媒体库"
     },
     {
       "repo": "qier222/ypm-plugin-jellyfin",
@@ -51,7 +26,36 @@
       "updated": "2026-12-09T09:24:47Z",
       "url": "https://github.com/qier222/ypm-plugin-jellyfin",
       "install": "github.com/qier222/ypm-plugin-jellyfin",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-jellyfin/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-jellyfin/HEAD/icon.png",
+      "category": "媒体库"
+    },
+    {
+      "repo": "qier222/ypm-plugin-plex",
+      "name": "ypm-plugin-plex",
+      "desc": "Official Plex Media Server music source plugin for YesPlayMusic 3.0",
+      "author": "qier222",
+      "official": true,
+      "stars": 2,
+      "license": "MIT",
+      "updated": "2026-12-09T09:24:40Z",
+      "url": "https://github.com/qier222/ypm-plugin-plex",
+      "install": "github.com/qier222/ypm-plugin-plex",
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-plex/HEAD/icon.png",
+      "category": "媒体库"
+    },
+    {
+      "repo": "qier222/ypm-plugin-lastfm",
+      "name": "ypm-plugin-lastfm",
+      "desc": "Last.fm scrobbler plugin for YesPlayMusic",
+      "author": "qier222",
+      "official": true,
+      "stars": 2,
+      "license": "MIT",
+      "updated": "2026-12-09T09:24:35Z",
+      "url": "https://github.com/qier222/ypm-plugin-lastfm",
+      "install": "github.com/qier222/ypm-plugin-lastfm",
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-lastfm/HEAD/icon.png",
+      "category": "功能"
     },
     {
       "repo": "qier222/ypm-plugin-subsonic",
@@ -64,7 +68,8 @@
       "updated": "2026-12-09T09:24:49Z",
       "url": "https://github.com/qier222/ypm-plugin-subsonic",
       "install": "github.com/qier222/ypm-plugin-subsonic",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-subsonic/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-subsonic/HEAD/icon.png",
+      "category": "媒体库"
     },
     {
       "repo": "qier222/ypm-plugin-listenbrainz",
@@ -77,7 +82,8 @@
       "updated": "2026-12-09T09:25:06Z",
       "url": "https://github.com/qier222/ypm-plugin-listenbrainz",
       "install": "github.com/qier222/ypm-plugin-listenbrainz",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-listenbrainz/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-listenbrainz/HEAD/icon.png",
+      "category": "功能"
     },
     {
       "repo": "qier222/ypm-plugin-webdav",
@@ -90,7 +96,8 @@
       "updated": "2026-12-09T09:25:11Z",
       "url": "https://github.com/qier222/ypm-plugin-webdav",
       "install": "github.com/qier222/ypm-plugin-webdav",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-webdav/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-webdav/HEAD/icon.png",
+      "category": "媒体库"
     },
     {
       "repo": "qier222/ypm-plugin-discord",
@@ -103,7 +110,8 @@
       "updated": "2026-12-09T09:25:04Z",
       "url": "https://github.com/qier222/ypm-plugin-discord",
       "install": "github.com/qier222/ypm-plugin-discord",
-      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-discord/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/qier222/ypm-plugin-discord/HEAD/icon.png",
+      "category": "功能"
     },
     {
       "repo": "lymzzyh/ypm-plugin-netease",
@@ -111,12 +119,13 @@
       "desc": "网易云音乐插件 for YesPlayMusic",
       "author": "lymzzyh",
       "official": false,
-      "stars": 92,
+      "stars": 93,
       "license": "MIT",
-      "updated": "2026-12-12T10:14:20Z",
+      "updated": "2026-12-14T08:27:32Z",
       "url": "https://github.com/lymzzyh/ypm-plugin-netease",
       "install": "github.com/lymzzyh/ypm-plugin-netease",
-      "logo": "https://raw.githubusercontent.com/lymzzyh/ypm-plugin-netease/HEAD/icon.jpg"
+      "logo": "https://raw.githubusercontent.com/lymzzyh/ypm-plugin-netease/HEAD/icon.jpg",
+      "category": "音源"
     },
     {
       "repo": "Linmord/ypm-plugin-lingaiyuelx",
@@ -124,12 +133,13 @@
       "desc": "小林的音源扩展 - YesPlayMusic 插件：多平台用户数据 （网易云、QQ音乐）+ 洛雪音源能力支持",
       "author": "Linmord",
       "official": false,
-      "stars": 23,
+      "stars": 24,
       "license": "MIT",
-      "updated": "2026-12-12T14:26:41Z",
+      "updated": "2026-12-13T10:34:15Z",
       "url": "https://github.com/Linmord/ypm-plugin-lingaiyuelx",
       "install": "github.com/Linmord/ypm-plugin-lingaiyuelx",
-      "logo": "https://raw.githubusercontent.com/Linmord/ypm-plugin-lingaiyuelx/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/Linmord/ypm-plugin-lingaiyuelx/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "lymzzyh/ypm-plugin-qqmusic",
@@ -137,12 +147,13 @@
       "desc": "QQ音乐音源插件 for YesPlayMusic",
       "author": "lymzzyh",
       "official": false,
-      "stars": 18,
+      "stars": 20,
       "license": "MIT",
-      "updated": "2026-12-09T09:23:58Z",
+      "updated": "2026-12-13T10:34:16Z",
       "url": "https://github.com/lymzzyh/ypm-plugin-qqmusic",
       "install": "github.com/lymzzyh/ypm-plugin-qqmusic",
-      "logo": "https://raw.githubusercontent.com/lymzzyh/ypm-plugin-qqmusic/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/lymzzyh/ypm-plugin-qqmusic/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "limnea/ypm-plugin-netease",
@@ -155,7 +166,8 @@
       "updated": "2026-12-10T07:32:39Z",
       "url": "https://github.com/limnea/ypm-plugin-netease",
       "install": "github.com/limnea/ypm-plugin-netease",
-      "logo": "https://raw.githubusercontent.com/limnea/ypm-plugin-netease/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/limnea/ypm-plugin-netease/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "Seeridia/ypm-plugin-apple-music",
@@ -168,7 +180,8 @@
       "updated": "2026-12-09T17:07:28Z",
       "url": "https://github.com/Seeridia/ypm-plugin-apple-music",
       "install": "github.com/Seeridia/ypm-plugin-apple-music",
-      "logo": ""
+      "logo": "",
+      "category": "音源"
     },
     {
       "repo": "WooLeo1995/ypm-plugin-switch",
@@ -181,7 +194,8 @@
       "updated": "2026-12-11T08:28:34Z",
       "url": "https://github.com/WooLeo1995/ypm-plugin-switch",
       "install": "github.com/WooLeo1995/ypm-plugin-switch",
-      "logo": "https://raw.githubusercontent.com/WooLeo1995/ypm-plugin-switch/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/WooLeo1995/ypm-plugin-switch/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "NZJ-Jimmy/ypm-plugin-ytmusic",
@@ -194,7 +208,8 @@
       "updated": "2026-12-09T09:24:10Z",
       "url": "https://github.com/NZJ-Jimmy/ypm-plugin-ytmusic",
       "install": "github.com/NZJ-Jimmy/ypm-plugin-ytmusic",
-      "logo": "https://raw.githubusercontent.com/NZJ-Jimmy/ypm-plugin-ytmusic/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/NZJ-Jimmy/ypm-plugin-ytmusic/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "youradoptyd/ypm-plugin-netease",
@@ -207,7 +222,8 @@
       "updated": "2026-12-09T09:24:12Z",
       "url": "https://github.com/youradoptyd/ypm-plugin-netease",
       "install": "github.com/youradoptyd/ypm-plugin-netease",
-      "logo": "https://raw.githubusercontent.com/youradoptyd/ypm-plugin-netease/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/youradoptyd/ypm-plugin-netease/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "EricStoneChina/ypm-plugin-neteasecloudmusic",
@@ -220,7 +236,8 @@
       "updated": "2026-12-09T09:24:23Z",
       "url": "https://github.com/EricStoneChina/ypm-plugin-neteasecloudmusic",
       "install": "github.com/EricStoneChina/ypm-plugin-neteasecloudmusic",
-      "logo": ""
+      "logo": "",
+      "category": "音源"
     },
     {
       "repo": "mypaste/ypm-plugin-luoxue",
@@ -233,7 +250,8 @@
       "updated": "2026-12-09T09:24:20Z",
       "url": "https://github.com/mypaste/ypm-plugin-luoxue",
       "install": "github.com/mypaste/ypm-plugin-luoxue",
-      "logo": ""
+      "logo": "",
+      "category": "音源"
     },
     {
       "repo": "PieJEed/ypm-plugin-lastfm-scrobbler",
@@ -246,33 +264,8 @@
       "updated": "2026-12-09T09:24:30Z",
       "url": "https://github.com/PieJEed/ypm-plugin-lastfm-scrobbler",
       "install": "github.com/PieJEed/ypm-plugin-lastfm-scrobbler",
-      "logo": ""
-    },
-    {
-      "repo": "aliuxq/ypm-plugin-netease",
-      "name": "ypm-plugin-netease",
-      "desc": "网易云音乐音乐源插件 for YesPlayMusic",
-      "author": "aliuxq",
-      "official": false,
-      "stars": 2,
-      "license": "MIT",
-      "updated": "2026-12-09T09:24:33Z",
-      "url": "https://github.com/aliuxq/ypm-plugin-netease",
-      "install": "github.com/aliuxq/ypm-plugin-netease",
-      "logo": "https://raw.githubusercontent.com/aliuxq/ypm-plugin-netease/HEAD/icon.png"
-    },
-    {
-      "repo": "GuMengYu/ypm-plugin-bilibili",
-      "name": "ypm-plugin-bilibili",
-      "desc": "Bilibili music source plugin for YesPlayMusic 3.x",
-      "author": "GuMengYu",
-      "official": false,
-      "stars": 2,
-      "license": "MIT",
-      "updated": "2026-12-09T09:24:41Z",
-      "url": "https://github.com/GuMengYu/ypm-plugin-bilibili",
-      "install": "github.com/GuMengYu/ypm-plugin-bilibili",
-      "logo": ""
+      "logo": "",
+      "category": "功能"
     },
     {
       "repo": "lucas-tk1/ypm-plugin-netease",
@@ -285,7 +278,36 @@
       "updated": "2026-12-09T09:24:44Z",
       "url": "https://github.com/lucas-tk1/ypm-plugin-netease",
       "install": "github.com/lucas-tk1/ypm-plugin-netease",
-      "logo": "https://raw.githubusercontent.com/lucas-tk1/ypm-plugin-netease/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/lucas-tk1/ypm-plugin-netease/HEAD/icon.png",
+      "category": "音源"
+    },
+    {
+      "repo": "GuMengYu/ypm-plugin-bilibili",
+      "name": "ypm-plugin-bilibili",
+      "desc": "Bilibili music source plugin for YesPlayMusic 3.x",
+      "author": "GuMengYu",
+      "official": false,
+      "stars": 2,
+      "license": "MIT",
+      "updated": "2026-12-09T09:24:41Z",
+      "url": "https://github.com/GuMengYu/ypm-plugin-bilibili",
+      "install": "github.com/GuMengYu/ypm-plugin-bilibili",
+      "logo": "",
+      "category": "音源"
+    },
+    {
+      "repo": "aliuxq/ypm-plugin-netease",
+      "name": "ypm-plugin-netease",
+      "desc": "网易云音乐音乐源插件 for YesPlayMusic",
+      "author": "aliuxq",
+      "official": false,
+      "stars": 2,
+      "license": "MIT",
+      "updated": "2026-12-09T09:24:33Z",
+      "url": "https://github.com/aliuxq/ypm-plugin-netease",
+      "install": "github.com/aliuxq/ypm-plugin-netease",
+      "logo": "https://raw.githubusercontent.com/aliuxq/ypm-plugin-netease/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "shinonome-shizuka/yesplaymusic-bandcamp",
@@ -298,20 +320,8 @@
       "updated": "2026-12-12T10:44:03Z",
       "url": "https://github.com/shinonome-shizuka/yesplaymusic-bandcamp",
       "install": "github.com/shinonome-shizuka/yesplaymusic-bandcamp",
-      "logo": ""
-    },
-    {
-      "repo": "KeepDreamHCQ/ypm-plugin-status-lyrics",
-      "name": "ypm-plugin-status-lyrics",
-      "desc": "YesPlayMusic 3.1.0+ macOS 顶部状态栏纯原文歌词插件，支持无歌词自动检索（LRCLIB / 酷狗 / 网易云）",
-      "author": "KeepDreamHCQ",
-      "official": false,
-      "stars": 1,
-      "license": "",
-      "updated": "2026-12-09T09:25:13Z",
-      "url": "https://github.com/KeepDreamHCQ/ypm-plugin-status-lyrics",
-      "install": "github.com/KeepDreamHCQ/ypm-plugin-status-lyrics",
-      "logo": ""
+      "logo": "",
+      "category": "音源"
     },
     {
       "repo": "caril633/netease-music-plugin",
@@ -324,7 +334,22 @@
       "updated": "2026-12-09T09:25:08Z",
       "url": "https://github.com/caril633/netease-music-plugin",
       "install": "github.com/caril633/netease-music-plugin",
-      "logo": "https://raw.githubusercontent.com/caril633/netease-music-plugin/HEAD/icon.jpg"
+      "logo": "https://raw.githubusercontent.com/caril633/netease-music-plugin/HEAD/icon.jpg",
+      "category": "音源"
+    },
+    {
+      "repo": "KeepDreamHCQ/ypm-plugin-status-lyrics",
+      "name": "ypm-plugin-status-lyrics",
+      "desc": "YesPlayMusic 3.1.0+ macOS 顶部状态栏纯原文歌词插件，支持无歌词自动检索（LRCLIB / 酷狗 / 网易云）",
+      "author": "KeepDreamHCQ",
+      "official": false,
+      "stars": 1,
+      "license": "",
+      "updated": "2026-12-09T09:25:13Z",
+      "url": "https://github.com/KeepDreamHCQ/ypm-plugin-status-lyrics",
+      "install": "github.com/KeepDreamHCQ/ypm-plugin-status-lyrics",
+      "logo": "",
+      "category": "功能"
     },
     {
       "repo": "mypaste/ypm-plugin-gdstudio",
@@ -337,20 +362,8 @@
       "updated": "2026-12-09T09:25:02Z",
       "url": "https://github.com/mypaste/ypm-plugin-gdstudio",
       "install": "github.com/mypaste/ypm-plugin-gdstudio",
-      "logo": ""
-    },
-    {
-      "repo": "sivx95/ypm-plugin-taskbar-lyrics",
-      "name": "ypm-plugin-taskbar-lyrics",
-      "desc": "YesPlayMusic 3.1.0+ Windows任务栏歌词插件 / Taskbar lyrics plugin for YesPlayMusic with a lightweight Rust renderer.",
-      "author": "sivx95",
-      "official": false,
-      "stars": 1,
-      "license": "MIT",
-      "updated": "2026-12-09T09:25:15Z",
-      "url": "https://github.com/sivx95/ypm-plugin-taskbar-lyrics",
-      "install": "github.com/sivx95/ypm-plugin-taskbar-lyrics",
-      "logo": "https://raw.githubusercontent.com/sivx95/ypm-plugin-taskbar-lyrics/HEAD/icon.png"
+      "logo": "",
+      "category": "音源"
     },
     {
       "repo": "lanyi233/ypm-plugin-kugoulite",
@@ -363,7 +376,36 @@
       "updated": "2026-12-09T09:24:57Z",
       "url": "https://github.com/lanyi233/ypm-plugin-kugoulite",
       "install": "github.com/lanyi233/ypm-plugin-kugoulite",
-      "logo": "https://raw.githubusercontent.com/lanyi233/ypm-plugin-kugoulite/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/lanyi233/ypm-plugin-kugoulite/HEAD/icon.png",
+      "category": "音源"
+    },
+    {
+      "repo": "zhuzhengjundev/jm-plugin-all-music",
+      "name": "jm-plugin-all-music",
+      "desc": "YesPlayMusic 全音源插件：网易云目录，搜索合并咪咕、千千、酷狗、QQ、汽水、B站、街声、5sing、波点，播放失败跨源兜底。免登录。",
+      "author": "zhuzhengjundev",
+      "official": false,
+      "stars": 1,
+      "license": "MIT",
+      "updated": "2026-12-13T20:15:19Z",
+      "url": "https://github.com/zhuzhengjundev/jm-plugin-all-music",
+      "install": "github.com/zhuzhengjundev/jm-plugin-all-music",
+      "logo": "",
+      "category": "音源"
+    },
+    {
+      "repo": "sivx95/ypm-plugin-taskbar-lyrics",
+      "name": "ypm-plugin-taskbar-lyrics",
+      "desc": "YesPlayMusic 3.1.0+ Windows任务栏歌词插件 / Taskbar lyrics plugin for YesPlayMusic with a lightweight Rust renderer.",
+      "author": "sivx95",
+      "official": false,
+      "stars": 1,
+      "license": "MIT",
+      "updated": "2026-12-09T09:25:15Z",
+      "url": "https://github.com/sivx95/ypm-plugin-taskbar-lyrics",
+      "install": "github.com/sivx95/ypm-plugin-taskbar-lyrics",
+      "logo": "https://raw.githubusercontent.com/sivx95/ypm-plugin-taskbar-lyrics/HEAD/icon.png",
+      "category": "功能"
     },
     {
       "repo": "bobboobibob/ypm-plugin-qishui",
@@ -376,7 +418,8 @@
       "updated": "2026-12-09T09:25:22Z",
       "url": "https://github.com/bobboobibob/ypm-plugin-qishui",
       "install": "github.com/bobboobibob/ypm-plugin-qishui",
-      "logo": ""
+      "logo": "",
+      "category": "音源"
     },
     {
       "repo": "aliuxq/ypm-plugin-opensubsonic",
@@ -389,7 +432,8 @@
       "updated": "2026-12-09T09:25:18Z",
       "url": "https://github.com/aliuxq/ypm-plugin-opensubsonic",
       "install": "github.com/aliuxq/ypm-plugin-opensubsonic",
-      "logo": ""
+      "logo": "",
+      "category": "媒体库"
     },
     {
       "repo": "lucas-tk1/ypm-plugin-youtube-music",
@@ -402,7 +446,92 @@
       "updated": "2026-12-09T09:25:17Z",
       "url": "https://github.com/lucas-tk1/ypm-plugin-youtube-music",
       "install": "github.com/lucas-tk1/ypm-plugin-youtube-music",
-      "logo": "https://raw.githubusercontent.com/lucas-tk1/ypm-plugin-youtube-music/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/lucas-tk1/ypm-plugin-youtube-music/HEAD/icon.png",
+      "category": "音源"
+    },
+    {
+      "repo": "zhuzhengjundev/ypm-plugin-musicsquare",
+      "name": "皮卡丘的音乐站 MusicSquare",
+      "desc": "用 MusicSquare 的公共接口聚合网易云、QQ、酷我、JOOX 四个音源，搜索、播放与歌词都免登录。",
+      "author": "zhuzhengjundev",
+      "official": false,
+      "stars": 0,
+      "license": "",
+      "updated": "",
+      "url": "https://github.com/zhuzhengjundev/ypm-plugin-musicsquare",
+      "install": "github.com/zhuzhengjundev/ypm-plugin-musicsquare",
+      "logo": "",
+      "category": "音源"
+    },
+    {
+      "repo": "zhuzhengjundev/ypm-plugin-musicdock",
+      "name": "音乐坞 MusicDock",
+      "desc": "网易云做目录，音频走 GD 音乐台与酷我双线路并自动互换兜底，搜索额外合并 5sing、Audius、ccMixter、Jamendo。完全免登录。",
+      "author": "zhuzhengjundev",
+      "official": false,
+      "stars": 0,
+      "license": "",
+      "updated": "",
+      "url": "https://github.com/zhuzhengjundev/ypm-plugin-musicdock",
+      "install": "github.com/zhuzhengjundev/ypm-plugin-musicdock",
+      "logo": "",
+      "category": "音源"
+    },
+    {
+      "repo": "hxy123728/ypm-plugin-bilibili",
+      "name": "Bilibili",
+      "desc": "Stream music videos, multi-part albums, uploader channels, and favorites from Bilibili.",
+      "author": "hxy123728",
+      "official": false,
+      "stars": 0,
+      "license": "",
+      "updated": "",
+      "url": "https://github.com/hxy123728/ypm-plugin-bilibili",
+      "install": "github.com/hxy123728/ypm-plugin-bilibili",
+      "logo": "https://raw.githubusercontent.com/hxy123728/ypm-plugin-bilibili/HEAD/icon.png",
+      "category": "音源"
+    },
+    {
+      "repo": "Yasin27878/ypm-netease-plugin",
+      "name": "网易云音乐",
+      "desc": "网易云音乐：搜索、扫码登录、喜欢的音乐、歌单、每日推荐、私人 FM、云盘、评论和逐字歌词。无需 API 服务器。",
+      "author": "Yasin27878",
+      "official": false,
+      "stars": 0,
+      "license": "",
+      "updated": "",
+      "url": "https://github.com/Yasin27878/ypm-netease-plugin",
+      "install": "github.com/Yasin27878/ypm-netease-plugin",
+      "logo": "",
+      "category": "音源"
+    },
+    {
+      "repo": "LostStarsZzz/ypm-kugou-plugin",
+      "name": "酷狗概念版",
+      "desc": "酷狗概念版曲库：搜索、专辑、歌手、歌单、排行榜、每日推荐、我的歌单、歌词与播放。播放遵循账号会员与版权权限，不提供解锁或下载。",
+      "author": "LostStarsZzz",
+      "official": false,
+      "stars": 0,
+      "license": "",
+      "updated": "",
+      "url": "https://github.com/LostStarsZzz/ypm-kugou-plugin",
+      "install": "github.com/LostStarsZzz/ypm-kugou-plugin",
+      "logo": "",
+      "category": "音源"
+    },
+    {
+      "repo": "PlasticLove9/ypm-plugin-netease-ytbili",
+      "name": "网易云音乐 (YouTube/B站补源)",
+      "desc": "网易云扫码登录与歌单同步；遇到会员或地区限制无法播放时，自动在线切换至 YouTube 或 Bilibili 音源（纯在线不下载）。",
+      "author": "PlasticLove9",
+      "official": false,
+      "stars": 0,
+      "license": "",
+      "updated": "",
+      "url": "https://github.com/PlasticLove9/ypm-plugin-netease-ytbili",
+      "install": "github.com/PlasticLove9/ypm-plugin-netease-ytbili",
+      "logo": "https://raw.githubusercontent.com/PlasticLove9/ypm-plugin-netease-ytbili/HEAD/icon.jpg",
+      "category": "音源"
     },
     {
       "repo": "cyqmq/ypm-plugin-bodian",
@@ -415,20 +544,8 @@
       "updated": "2026-12-11T17:04:51Z",
       "url": "https://github.com/cyqmq/ypm-plugin-bodian",
       "install": "github.com/cyqmq/ypm-plugin-bodian",
-      "logo": "https://raw.githubusercontent.com/cyqmq/ypm-plugin-bodian/HEAD/icon.png"
-    },
-    {
-      "repo": "zhuzhengjundev/jm-plugin-all-music",
-      "name": "jm-plugin-all-music",
-      "desc": "YesPlayMusic 全音源插件：网易云目录，搜索合并咪咕、千千、酷狗、QQ、汽水、B站、街声、5sing、波点，播放失败跨源兜底。免登录。",
-      "author": "zhuzhengjundev",
-      "official": false,
-      "stars": 0,
-      "license": "MIT",
-      "updated": "2026-12-12T09:34:32Z",
-      "url": "https://github.com/zhuzhengjundev/jm-plugin-all-music",
-      "install": "github.com/zhuzhengjundev/jm-plugin-all-music",
-      "logo": ""
+      "logo": "https://raw.githubusercontent.com/cyqmq/ypm-plugin-bodian/HEAD/icon.png",
+      "category": "音源"
     },
     {
       "repo": "cyqmq/ypm-plugin-pluginstore",
@@ -441,7 +558,8 @@
       "updated": "2026-12-12T14:58:32Z",
       "url": "https://github.com/cyqmq/ypm-plugin-pluginstore",
       "install": "github.com/cyqmq/ypm-plugin-pluginstore",
-      "logo": ""
+      "logo": "",
+      "category": "汇总"
     },
     {
       "repo": "cyqmq/yesplaymusic-plugins",
@@ -451,10 +569,11 @@
       "official": false,
       "stars": 0,
       "license": "MIT",
-      "updated": "2026-12-12T14:58:33Z",
+      "updated": "2026-12-12T15:27:43Z",
       "url": "https://github.com/cyqmq/yesplaymusic-plugins",
       "install": "github.com/cyqmq/yesplaymusic-plugins",
-      "logo": ""
+      "logo": "",
+      "category": "汇总"
     },
     {
       "repo": "cyqmq/ypm-steam-status",
@@ -467,7 +586,8 @@
       "updated": "2026-12-09T18:18:12Z",
       "url": "https://github.com/cyqmq/ypm-steam-status",
       "install": "github.com/cyqmq/ypm-steam-status",
-      "logo": "https://raw.githubusercontent.com/cyqmq/ypm-steam-status/HEAD/icon.png"
+      "logo": "https://raw.githubusercontent.com/cyqmq/ypm-steam-status/HEAD/icon.png",
+      "category": "功能"
     }
   ]
 }
