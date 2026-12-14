@@ -34,6 +34,14 @@ async function resolveLogo(repo) {
 }
 
 async function main() {
+  // 0. 分类映射（repo → 分类，未命中的归「其他」）
+  let categories = {};
+  try {
+    categories = JSON.parse(fs.readFileSync(path.join(__dirname, "categories.json"), "utf8"));
+  } catch (e) {
+    console.warn("categories.json 读取失败，全部归「其他」：", e.message);
+  }
+
   // 1. 手动策展（可补录未打话题标签的插件，可显式给 logo/icon/avatar）
   let curated = [];
   try {
@@ -65,7 +73,8 @@ async function main() {
       updated: c.updated || "",
       url: c.url || `https://github.com/${c.repo}`,
       install: c.install || `github.com/${c.repo}`,
-      logo: c.logo || c.icon || c.avatar || ""
+      logo: c.logo || c.icon || c.avatar || "",
+      category: categories[c.repo] || c.category || "其他"
     });
   }
   for (const t of topic) {
@@ -87,7 +96,8 @@ async function main() {
         updated: t.updated_at || "",
         url: t.html_url || `https://github.com/${full}`,
         install: `github.com/${full}`,
-        logo: ""
+        logo: "",
+        category: categories[full] || "其他"
       });
     }
   }
