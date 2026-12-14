@@ -144,6 +144,8 @@ section h2 { margin: 0 0 16px; font-size: 22px; letter-spacing: -0.3px; }
   font-size: 13px; color: var(--text-3); margin-bottom: 14px;
 }
 .meta-item { display: inline-flex; align-items: center; gap: 4px; }
+.meta-item.author { color: var(--accent); text-decoration: none; }
+.meta-item.author:hover { text-decoration: underline; }
 .stars { color: var(--star); font-weight: 600; }
 
 .card-actions { display: flex; gap: 8px; }
