@@ -26,7 +26,8 @@ function fromGenerated(p) {
     updated: p.updated || "",
     url: p.url || `https://github.com/${p.repo}`,
     install: p.install || `github.com/${p.repo}`,
-    official: !!p.official
+    official: !!p.official,
+    category: p.category || "其他"
   };
 }
 
@@ -46,7 +47,8 @@ function fromRepo(repo) {
     updated: repo.updated_at || "",
     url: repo.html_url || `https://github.com/${full}`,
     install: `github.com/${full}`,
-    official: (repo.owner && repo.owner.login) === "qier222"
+    official: (repo.owner && repo.owner.login) === "qier222",
+    category: k.category || "其他"
   };
 }
 
@@ -67,7 +69,8 @@ function fromCurated(c) {
     updated: c.updated || "",
     url: c.url || `https://github.com/${repo}`,
     install: c.install || `github.com/${repo}`,
-    official: c.official ?? author === "qier222"
+    official: c.official ?? author === "qier222",
+    category: k.category || c.category || "其他"
   };
 }
 
@@ -409,6 +412,12 @@ function makeCard(item) {
 
   const meta = document.createElement("div");
   meta.className = "card-meta";
+  if (item.category && item.category !== "其他") {
+    const cat = document.createElement("span");
+    cat.className = "meta-item cat";
+    cat.textContent = item.category;
+    meta.appendChild(cat);
+  }
   if (item.author) {
     const author = document.createElement("a");
     author.className = "meta-item author";
@@ -493,6 +502,7 @@ function showEmpty(el, text) {
 
 let ALL = [];
 let filter = "all";
+let categoryFilter = "all"; // 分类：all / 音源 / 媒体库 / 功能 / 汇总 / 其他
 let authorFilter = ""; // 来自 ?author=xxx：只显示该作者的插件
 
 function applyFilter() {
@@ -502,13 +512,15 @@ function applyFilter() {
   const visible = ALL.filter((item) => {
     if (filter === "official" && !item.official) return false;
     if (filter === "community" && item.official) return false;
+    if (categoryFilter !== "all" && item.category !== categoryFilter) return false;
     if (authorFilter && item.author !== authorFilter) return false;
     if (!q) return true;
     return (
       item.name.toLowerCase().includes(q) ||
       item.desc.toLowerCase().includes(q) ||
       item.repo.toLowerCase().includes(q) ||
-      item.author.toLowerCase().includes(q)
+      item.author.toLowerCase().includes(q) ||
+      (item.category || "").toLowerCase().includes(q)
     );
   });
   if (!visible.length) {
@@ -519,11 +531,13 @@ function applyFilter() {
   document.getElementById("stats").textContent = `${visible.length} / ${ALL.length} 个插件`;
   document.getElementById("section-title").textContent = authorFilter
     ? `作者 ${authorFilter} 的插件`
-    : filter === "official"
-      ? "官方插件"
-      : filter === "community"
-        ? "社区插件"
-        : "全部插件";
+    : categoryFilter !== "all"
+      ? categoryFilter
+      : filter === "official"
+        ? "官方插件"
+        : filter === "community"
+          ? "社区插件"
+          : "全部插件";
 }
 
 // ---------------------------------------------------------------------------
@@ -752,6 +766,17 @@ async function main() {
     filter = btn.dataset.filter;
     applyFilter();
   });
+  const catTabs = document.getElementById("cat-tabs");
+  if (catTabs) {
+    catTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-tab");
+      if (!btn) return;
+      for (const t of document.querySelectorAll(".cat-tab")) t.classList.remove("active");
+      btn.classList.add("active");
+      categoryFilter = btn.dataset.cat;
+      applyFilter();
+    });
+  }
   document.getElementById("search").addEventListener("input", applyFilter);
 
   const params = new URLSearchParams(location.search);
