@@ -448,11 +448,34 @@ function makeCard(item) {
     copyBtn.textContent = "已复制 ✓";
     setTimeout(() => { copyBtn.textContent = old; }, 1600);
   };
+  const mirrorBtn = document.createElement("button");
+  mirrorBtn.className = "btn";
+  mirrorBtn.textContent = "复制镜像链接";
+  mirrorBtn.onclick = async () => {
+    const old = mirrorBtn.textContent;
+    mirrorBtn.textContent = "测速中…";
+    mirrorBtn.disabled = true;
+    try {
+      const base = await pickFastestMirror();
+      if (!base) {
+        alert("暂无可用镜像：请先在「网络诊断 · 测速」里开始测试；也可直接用直连的 github.com 链接。");
+        return;
+      }
+      const link = `${base}/https://github.com/${item.repo}`;
+      await copyText(link);
+      alert(`已复制镜像加速链接：\n${link}\n\n${MIRROR_NOTE}`);
+    } finally {
+      mirrorBtn.disabled = false;
+      mirrorBtn.textContent = "已复制 ✓";
+      setTimeout(() => { mirrorBtn.textContent = old; }, 1600);
+    }
+  };
   const ghBtn = document.createElement("button");
   ghBtn.className = "btn";
   ghBtn.textContent = "查看仓库";
   ghBtn.onclick = () => window.open(item.url, "_blank", "noopener");
   actions.appendChild(copyBtn);
+  actions.appendChild(mirrorBtn);
   actions.appendChild(ghBtn);
   card.appendChild(actions);
   card.appendChild(attachSocial(item));
@@ -595,6 +618,31 @@ async function probeNode(node) {
       note: timeout ? "超时" : (e && e.message ? e.message : "失败")
     };
   }
+}
+
+// ---------------------------------------------------------------------------
+// 复制镜像加速链接：自动测速选最快可用的加速镜像，拼出镜像安装/下载链接。
+// ---------------------------------------------------------------------------
+const MIRROR_NOTE =
+  "⚠️ 注意事项：\n" +
+  "1. 镜像站是第三方中转，可能看到你下载的内容：只用于公开资源，不要带账号/Token/私密链接；\n" +
+  "2. 下载可执行文件/源码后，请到原仓库核对 Release 页的校验值或文件大小；\n" +
+  "3. 镜像多为公益维护，可能随时失效；若复制后下载失败，回本页重新「开始测试」选新的；\n" +
+  "4. 本链接用于下载源码/压缩包；插件安装仍建议用直连的 github.com 链接。";
+
+let fastestMirror = "";
+try { fastestMirror = sessionStorage.getItem("ypm_fastest_mirror") || ""; } catch {}
+
+async function pickFastestMirror() {
+  if (fastestMirror) return fastestMirror;
+  // 只测「代理」类节点（no-cors 测连通 + 耗时），选最快可达
+  const nodes = DIAG_NODES.filter((n) => n.type === "代理");
+  const results = await Promise.all(nodes.map((n) => probeNode(n)));
+  const ok = results.filter((r) => r.ok).sort((a, b) => (a.total || 0) - (b.total || 0));
+  if (!ok.length) return "";
+  fastestMirror = "https://" + ok[0].node.label;
+  try { sessionStorage.setItem("ypm_fastest_mirror", fastestMirror); } catch {}
+  return fastestMirror;
 }
 
 function diagRow(r) {
