@@ -409,6 +409,16 @@ function makeCard(item) {
 
   const meta = document.createElement("div");
   meta.className = "card-meta";
+  if (item.author) {
+    const author = document.createElement("a");
+    author.className = "meta-item author";
+    author.href = "https://github.com/" + encodeURIComponent(item.author);
+    author.target = "_blank";
+    author.rel = "noopener";
+    author.title = "打开作者主页，查看他/她的全部插件";
+    author.textContent = "@" + item.author;
+    meta.appendChild(author);
+  }
   const star = document.createElement("span");
   star.className = "meta-item stars";
   star.textContent = `\u2605 ${formatStars(item.stars)}`;
@@ -460,6 +470,7 @@ function showEmpty(el, text) {
 
 let ALL = [];
 let filter = "all";
+let authorFilter = ""; // 来自 ?author=xxx：只显示该作者的插件
 
 function applyFilter() {
   const q = (document.getElementById("search").value || "").trim().toLowerCase();
@@ -468,6 +479,7 @@ function applyFilter() {
   const visible = ALL.filter((item) => {
     if (filter === "official" && !item.official) return false;
     if (filter === "community" && item.official) return false;
+    if (authorFilter && item.author !== authorFilter) return false;
     if (!q) return true;
     return (
       item.name.toLowerCase().includes(q) ||
@@ -482,8 +494,13 @@ function applyFilter() {
     for (const item of visible) el.appendChild(makeCard(item));
   }
   document.getElementById("stats").textContent = `${visible.length} / ${ALL.length} 个插件`;
-  document.getElementById("section-title").textContent =
-    filter === "official" ? "官方插件" : filter === "community" ? "社区插件" : "全部插件";
+  document.getElementById("section-title").textContent = authorFilter
+    ? `作者 ${authorFilter} 的插件`
+    : filter === "official"
+      ? "官方插件"
+      : filter === "community"
+        ? "社区插件"
+        : "全部插件";
 }
 
 // ---------------------------------------------------------------------------
@@ -688,6 +705,9 @@ async function main() {
     applyFilter();
   });
   document.getElementById("search").addEventListener("input", applyFilter);
+
+  const params = new URLSearchParams(location.search);
+  authorFilter = params.get("author") || "";
 
   await loadSocial(); // 拉取全量评论 + 评分（失败则社交区显示"还没有人评分/评论"）
   applyFilter();
