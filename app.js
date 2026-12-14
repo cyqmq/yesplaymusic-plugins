@@ -251,9 +251,22 @@ function renderComments(listEl, pid, countEl) {
     head.className = "c-head";
     const name = document.createElement("b");
     name.textContent = c.author || "匿名用户";
+    head.appendChild(name);
+    const like = document.createElement("button");
+    like.className = "c-like" + (c.liked ? " on" : "");
+    like.type = "button";
+    like.textContent = "👍 " + (c.likes || 0);
+    like.onclick = async () => {
+      const on = !c.liked;
+      const res = await apiPost("/api/comment-like", { commentId: c.id, on });
+      if (!res.ok) { alert(res.body.error || "操作失败"); return; }
+      c.likes = res.body.likes;
+      c.liked = !!res.body.liked;
+      renderComments(listEl, pid, countEl);
+    };
+    head.appendChild(like);
     const time = document.createElement("span");
     time.textContent = fmtCommentTime(c.createdAt);
-    head.appendChild(name);
     head.appendChild(time);
     const p = document.createElement("p");
     p.textContent = c.text;
